@@ -1,0 +1,78 @@
+﻿@model IEnumerable<MiniProject_MVC_Movie.Models.Movie>
+
+@{
+    ViewData["Title"] = "Movies";
+}
+
+<h1>Movies</h1>
+
+<!-- Sökformulär -->
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="row g-2">
+        <!-- Sök Genre -->
+        <div class="col-md-4">
+            <input type="text" name="searchGenre" value="@ViewData["CurrentGenre"]" class="form-control" placeholder="Sök Genre..." />
+        </div>
+        <!-- Sök Title -->
+        <div class="col-md-4">
+            <input type="text" name="searchTitle" value="@ViewData["CurrentTitle"]" class="form-control" placeholder="Sök Title..." />
+        </div>
+        <!-- Sök-knapp -->
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Sök</button>
+        </div>
+        <!-- Create-knapp, endast för Admin -->
+        <div class="col-md-2 text-end">
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Create" class="btn btn-success w-100">Create New</a>
+            }
+        </div>
+    </div>
+</form>
+
+<!-- Movie Cards -->
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach (var movie in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <!-- Filmtitel -->
+                    <h5 class="card-title">@movie.Name</h5>
+
+                    <!-- Genre som badge -->
+                    <p class="card-text">
+                        Genre: <span class="badge bg-secondary">@movie.Genre</span>
+                    </p>
+
+                    <!-- Release Date -->
+                    <p class="card-text">Release Date: @movie.ReleaseDate.ToString("dd/MM/yyyy")</p>
+
+                    <!-- Price i fet stil och grön färg -->
+                    <p class="card-text">
+                        Price: <span class="text-success fw-bold">@movie.Price.ToString("0.00") kr</span>
+                    </p>
+                </div>
+
+                <!-- Knappar i card footer -->
+                <div class="card-footer text-center">
+                    @* Edit-knapp visas för Admin och User *@
+                    @if (User.IsInRole("Admin") || User.IsInRole("User"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@movie.Id" class="btn btn-primary btn-sm me-1">Edit</a>
+                    }
+
+                    @* Delete-knapp visas endast för Admin *@
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Delete" asp-route-id="@movie.Id" class="btn btn-danger btn-sm">Delete</a>
+                    }
+
+                    @* Details-knapp visas alltid *@
+                    <a asp-action="Details" asp-route-id="@movie.Id" class="btn btn-info btn-sm ms-1">Details</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
